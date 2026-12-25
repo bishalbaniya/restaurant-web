@@ -1,0 +1,3000 @@
+openapi: 3.0.3
+info:
+  title: Restaurant Manager
+  version: '1.0'
+paths:
+  /api/v1/auth/account/:
+    get:
+      operationId: auth_account_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrowserState'
+          description: ''
+    post:
+      operationId: auth_account_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobilePassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MobilePassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MobilePassword'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      description: |-
+        Takes a token and blacklists it. Must be used with the
+        `rest_framework_simplejwt.token_blacklist` app installed.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Logout'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Logout'
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffRefresh'
+          description: ''
+  /api/v1/auth/token/:
+    post:
+      operationId: auth_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffToken'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffToken'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffToken'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffToken'
+          description: ''
+  /api/v1/browser/session/:
+    get:
+      operationId: browser_session_retrieve
+      tags:
+      - browser
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrowserState'
+          description: ''
+    post:
+      operationId: browser_session_create
+      tags:
+      - browser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrowserCommand'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BrowserCommand'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BrowserCommand'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrowserState'
+          description: ''
+  /api/v1/business/:
+    get:
+      operationId: business_retrieve
+      tags:
+      - business
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: business_create
+      tags:
+      - business
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/ingredients/:
+    get:
+      operationId: ingredients_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - ingredients
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIngredientDataList'
+          description: ''
+    post:
+      operationId: ingredients_create
+      tags:
+      - ingredients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredientData'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IngredientData'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IngredientData'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngredientData'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeProfile'
+          description: ''
+  /api/v1/menu-items/{id}/image/:
+    post:
+      operationId: menu_items_image_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - menu-items
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImageInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImageInput'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItem'
+          description: ''
+  /api/v1/menu-items/{id}/toggle_availability/:
+    post:
+      operationId: menu_items_toggle_availability_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - menu-items
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MenuItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MenuItem'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItem'
+          description: ''
+  /api/v1/menus/:
+    get:
+      operationId: menus_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - menus
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMenuList'
+          description: ''
+  /api/v1/menus/{id}/:
+    get:
+      operationId: menus_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - menus
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+          description: ''
+  /api/v1/movements/:
+    get:
+      operationId: movements_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - movements
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMovementDataList'
+          description: ''
+    post:
+      operationId: movements_create
+      tags:
+      - movements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovementData'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MovementData'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MovementData'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovementData'
+          description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+        description: Only unacknowledged notices for the current employee.
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNoticeDataList'
+          description: ''
+    post:
+      operationId: notifications_create
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/order-items/{id}/status/:
+    post:
+      operationId: order_items_status_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - order-items
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transition'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Transition'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Transition'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderItem'
+          description: ''
+  /api/v1/orders/:
+    get:
+      operationId: orders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderList'
+          description: ''
+    post:
+      operationId: orders_create
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/orders/{id}/:
+    get:
+      operationId: orders_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/orders/{id}/bill/:
+    post:
+      operationId: orders_bill_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/v1/orders/{id}/checkout/:
+    get:
+      operationId: orders_checkout_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+  /api/v1/orders/{id}/confirm/:
+    post:
+      operationId: orders_confirm_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/orders/{id}/items/:
+    post:
+      operationId: orders_items_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderItemCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderItemCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderItemCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderItem'
+          description: ''
+  /api/v1/orders/{id}/receipt/:
+    get:
+      operationId: orders_receipt_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/v1/orders/{id}/refund/:
+    post:
+      operationId: orders_refund_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundInput'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/v1/orders/{id}/void/:
+    post:
+      operationId: orders_void_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Void'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Void'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Void'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/payments/{request_id}/:
+    get:
+      operationId: payments_retrieve
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - payments
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/v1/platform/restaurants/:
+    get:
+      operationId: platform_restaurants_retrieve
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Portfolio'
+          description: ''
+    post:
+      operationId: platform_restaurants_create
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformCommand'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlatformCommand'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlatformCommand'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/platform/restaurants/{id}/:
+    get:
+      operationId: platform_detail
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: platform_correct
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/receipts/:
+    get:
+      operationId: receipts_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - receipts
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBillList'
+          description: ''
+  /api/v1/receipts/{id}/pdf/:
+    get:
+      operationId: receipts_pdf_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - receipts
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/recipes/:
+    get:
+      operationId: recipes_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - recipes
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRecipeDataList'
+          description: ''
+    post:
+      operationId: recipes_create
+      tags:
+      - recipes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeData'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecipeData'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecipeData'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeData'
+          description: ''
+  /api/v1/reports/:
+    get:
+      operationId: reports_retrieve
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/reservations/:
+    get:
+      operationId: reservations_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - reservations
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookingDataList'
+          description: ''
+    post:
+      operationId: reservations_create
+      tags:
+      - reservations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingData'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingData'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingData'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingData'
+          description: ''
+  /api/v1/reservations/{id}/cancel/:
+    post:
+      operationId: reservations_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - reservations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingData'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingData'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingData'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingData'
+          description: ''
+  /api/v1/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+      tags:
+      - schema
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/sessions/:
+    get:
+      operationId: sessions_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - sessions
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTableSessionList'
+          description: ''
+  /api/v1/sessions/{id}/:
+    get:
+      operationId: sessions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - sessions
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableSession'
+          description: ''
+  /api/v1/sessions/{id}/checkout/:
+    get:
+      operationId: sessions_checkout_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - sessions
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+  /api/v1/sessions/{id}/move/:
+    post:
+      operationId: sessions_move_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - sessions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableMove'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TableMove'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TableMove'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableSession'
+          description: ''
+  /api/v1/settings/{resource}/:
+    get:
+      operationId: settings_retrieve
+      parameters:
+      - in: path
+        name: resource
+        schema:
+          type: string
+        required: true
+      tags:
+      - settings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: settings_create
+      parameters:
+      - in: path
+        name: resource
+        schema:
+          type: string
+        required: true
+      tags:
+      - settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/tables/:
+    get:
+      operationId: tables_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - tables
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTableList'
+          description: ''
+  /api/v1/tables/{id}/:
+    get:
+      operationId: tables_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - tables
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Table'
+          description: ''
+  /api/v1/tables/{id}/open/:
+    post:
+      operationId: tables_open_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        required: true
+      tags:
+      - tables
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenTable'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OpenTable'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OpenTable'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableSession'
+          description: ''
+  /api/v1/tables/{id}/qr/:
+    get:
+      operationId: tables_qr_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tables
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+          description: ''
+components:
+  schemas:
+    Allergen:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        icon:
+          type: string
+          maxLength: 50
+      required:
+      - id
+      - name
+    Bill:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+        currency:
+          type: string
+          maxLength: 3
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        payment_method:
+          $ref: '#/components/schemas/BillPaymentMethodEnum'
+        is_paid:
+          type: boolean
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+        receipt_text:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - order
+      - receipt_text
+    BillPaymentMethodEnum:
+      enum:
+      - cash
+      - online
+      - card
+      - split
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `online` - Online banking
+        * `card` - Card
+        * `split` - Split
+    BookingData:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        table:
+          type: integer
+        customer:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          maxLength: 30
+        guests:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        starts:
+          type: string
+          format: date-time
+        ends:
+          type: string
+          format: date-time
+        cancelled:
+          type: boolean
+          readOnly: true
+      required:
+      - cancelled
+      - customer
+      - ends
+      - guests
+      - id
+      - phone
+      - starts
+      - table
+    BrowserCommand:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/BrowserCommandActionEnum'
+        username:
+          type: string
+        portal:
+          $ref: '#/components/schemas/PortalEnum'
+        code:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        old_password:
+          type: string
+          writeOnly: true
+        new_password1:
+          type: string
+          writeOnly: true
+        new_password2:
+          type: string
+          writeOnly: true
+      required:
+      - action
+    BrowserCommandActionEnum:
+      enum:
+      - login
+      - logout
+      - password
+      type: string
+      description: |-
+        * `login` - login
+        * `logout` - logout
+        * `password` - password
+    BrowserState:
+      type: object
+      properties:
+        csrf:
+          type: string
+        role:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/BrowserStateRoleEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        username:
+          type: string
+        logo:
+          type: string
+        restaurant:
+          type: string
+        status:
+          $ref: '#/components/schemas/RestaurantState'
+        setup:
+          type: boolean
+        shift:
+          type: boolean
+        change:
+          type: boolean
+        employee:
+          type: integer
+        globalAdmin:
+          type: boolean
+        branch:
+          type: integer
+        location:
+          type: string
+      required:
+      - csrf
+      - role
+    BrowserStateRoleEnum:
+      enum:
+      - admin
+      - manager
+      - cashier
+      - kitchen
+      - waiter
+      - platform
+      type: string
+      description: |-
+        * `admin` - admin
+        * `manager` - manager
+        * `cashier` - cashier
+        * `kitchen` - kitchen
+        * `waiter` - waiter
+        * `platform` - platform
+    Daily:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+        revenue:
+          type: array
+          items:
+            type: number
+            format: double
+        orders:
+          type: array
+          items:
+            type: integer
+        sessions:
+          type: array
+          items:
+            type: integer
+      required:
+      - labels
+      - orders
+      - revenue
+      - sessions
+    EmployeeProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/EmployeeProfileRoleEnum'
+        is_active_shift:
+          type: boolean
+        restaurant:
+          type: integer
+        branch:
+          type: integer
+          readOnly: true
+      required:
+      - branch
+      - id
+      - restaurant
+      - username
+    EmployeeProfileRoleEnum:
+      enum:
+      - admin
+      - manager
+      - waiter
+      - cashier
+      - kitchen
+      type: string
+      description: |-
+        * `admin` - Admin
+        * `manager` - Manager
+        * `waiter` - Waiter
+        * `cashier` - Cashier
+        * `kitchen` - Kitchen
+    ImageInput:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uri
+      required:
+      - image
+    IngredientData:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        unit:
+          type: string
+          maxLength: 20
+        minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+      required:
+      - id
+      - name
+      - stock
+      - unit
+    InventorySummary:
+      type: object
+      properties:
+        branch:
+          type: string
+        ingredient:
+          type: string
+        unit:
+          type: string
+        opening:
+          type: string
+        purchases:
+          type: string
+        used:
+          type: string
+        waste:
+          type: string
+        adjustments:
+          type: string
+        closing:
+          type: string
+      required:
+      - adjustments
+      - branch
+      - closing
+      - ingredient
+      - opening
+      - purchases
+      - unit
+      - used
+      - waste
+    Logout:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - refresh
+    ManagedRestaurant:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        legal_name:
+          type: string
+        phone:
+          type: string
+        status:
+          $ref: '#/components/schemas/RestaurantState'
+        setup:
+          type: boolean
+        staff:
+          type: integer
+        latest:
+          type: string
+          format: date-time
+          nullable: true
+        branches:
+          type: array
+          items:
+            type: string
+        owners:
+          type: array
+          items:
+            $ref: '#/components/schemas/Owner'
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegisteredDevice'
+        orders_today:
+          type: integer
+      required:
+      - branches
+      - devices
+      - id
+      - latest
+      - legal_name
+      - name
+      - orders_today
+      - owners
+      - phone
+      - setup
+      - staff
+      - status
+    Menu:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        is_active:
+          type: boolean
+        is_draft:
+          type: boolean
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuCategory'
+          readOnly: true
+      required:
+      - categories
+      - id
+      - name
+    MenuCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        sort_order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItem'
+          readOnly: true
+      required:
+      - id
+      - items
+      - name
+    MenuItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        base_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        base_station:
+          type: string
+          readOnly: true
+        base_available:
+          type: boolean
+          readOnly: true
+        branch_available:
+          type: boolean
+          readOnly: true
+          default: true
+        branch_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        branch_station:
+          type: string
+          readOnly: true
+          default: ''
+        happy_hour_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        preparation_time:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        station:
+          type: string
+          readOnly: true
+        is_available:
+          type: boolean
+        is_featured:
+          type: boolean
+        is_vegetarian:
+          type: boolean
+        is_vegan:
+          type: boolean
+        calories:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          description: kcal per serving
+        protein_g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,1})?$
+          nullable: true
+        carbohydrates_g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,1})?$
+          nullable: true
+        fat_g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,1})?$
+          nullable: true
+        fiber_g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,1})?$
+          nullable: true
+        salt_g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        allergens:
+          type: array
+          items:
+            $ref: '#/components/schemas/Allergen'
+          readOnly: true
+        modifier_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModifierGroup'
+          readOnly: true
+      required:
+      - allergens
+      - base_available
+      - base_price
+      - base_station
+      - branch_available
+      - branch_price
+      - branch_station
+      - id
+      - modifier_groups
+      - name
+      - price
+      - station
+    MobilePassword:
+      type: object
+      properties:
+        old_password:
+          type: string
+          writeOnly: true
+        new_password1:
+          type: string
+          writeOnly: true
+        new_password2:
+          type: string
+          writeOnly: true
+      required:
+      - new_password1
+      - new_password2
+      - old_password
+    ModifierGroup:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        is_required:
+          type: boolean
+        min_select:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        max_select:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModifierOption'
+          readOnly: true
+      required:
+      - id
+      - name
+      - options
+    ModifierOption:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        price_delta:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - id
+      - name
+    MovementData:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ingredient:
+          type: integer
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        reason:
+          type: string
+          maxLength: 20
+        request_id:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        order:
+          type: integer
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - id
+      - ingredient
+      - order
+      - quantity
+      - reason
+    NoticeData:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event:
+          type: string
+          maxLength: 64
+        message:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        read:
+          type: boolean
+          readOnly: true
+      required:
+      - created_at
+      - event
+      - id
+      - message
+      - read
+    NullEnum:
+      enum:
+      - null
+    OpenTable:
+      type: object
+      properties:
+        cover_count:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 2
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        session:
+          type: integer
+          readOnly: true
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/OrderKindEnum'
+        waiter:
+          type: integer
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+        notes:
+          type: string
+        is_priority:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        subtotal:
+          type: number
+          format: double
+          readOnly: true
+        table_label:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - items
+      - session
+      - status
+      - subtotal
+      - table_label
+      - waiter
+    OrderCreate:
+      type: object
+      properties:
+        session_id:
+          type: integer
+          minimum: 1
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/OrderCreateKindEnum'
+          default: dine_in
+        notes:
+          type: string
+          maxLength: 500
+        request_id:
+          type: string
+          format: uuid
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemCreate'
+        submit:
+          type: boolean
+          default: false
+        is_priority:
+          type: boolean
+    OrderCreateKindEnum:
+      enum:
+      - dine_in
+      - takeaway
+      - delivery
+      type: string
+      description: |-
+        * `dine_in` - dine_in
+        * `takeaway` - takeaway
+        * `delivery` - delivery
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        menu_item:
+          type: integer
+        menu_item_name:
+          type: string
+          readOnly: true
+        option_snapshot:
+          nullable: true
+        quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        station:
+          $ref: '#/components/schemas/StationEnum'
+        notes:
+          type: string
+        status:
+          $ref: '#/components/schemas/OrderItemStatusEnum'
+        line_total:
+          type: number
+          format: double
+          readOnly: true
+      required:
+      - id
+      - line_total
+      - menu_item
+      - menu_item_name
+      - unit_price
+    OrderItemCreate:
+      type: object
+      properties:
+        menu_item_id:
+          type: integer
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 1
+        modifier_ids:
+          type: array
+          items:
+            type: integer
+        station:
+          $ref: '#/components/schemas/StationEnum'
+        notes:
+          type: string
+      required:
+      - menu_item_id
+    OrderItemStatusEnum:
+      enum:
+      - pending
+      - preparing
+      - ready
+      - served
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `preparing` - Preparing
+        * `ready` - Ready
+        * `served` - Served
+    OrderKindEnum:
+      enum:
+      - dine_in
+      - takeaway
+      - delivery
+      type: string
+      description: |-
+        * `dine_in` - Dine-in
+        * `takeaway` - Takeaway
+        * `delivery` - Delivery
+    OrderStatusEnum:
+      enum:
+      - open
+      - confirmed
+      - preparing
+      - partially_ready
+      - ready
+      - served
+      - bill_requested
+      - paid
+      - cancelled
+      type: string
+      description: |-
+        * `open` - Open
+        * `confirmed` - Confirmed
+        * `preparing` - Preparing
+        * `partially_ready` - Partially Ready
+        * `ready` - Ready
+        * `served` - Served
+        * `bill_requested` - Bill Requested
+        * `paid` - Paid
+        * `cancelled` - Cancelled
+    Owner:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        active:
+          type: boolean
+        change:
+          type: boolean
+      required:
+      - active
+      - change
+      - id
+      - username
+    PaginatedBillList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bill'
+    PaginatedBookingDataList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingData'
+    PaginatedIngredientDataList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/IngredientData'
+    PaginatedMenuList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Menu'
+    PaginatedMovementDataList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementData'
+    PaginatedNoticeDataList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoticeData'
+    PaginatedOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+    PaginatedRecipeDataList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeData'
+    PaginatedTableList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Table'
+    PaginatedTableSessionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableSession'
+    PaymentInput:
+      type: object
+      properties:
+        payment_method:
+          $ref: '#/components/schemas/Tender'
+        expected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        reference:
+          type: string
+          maxLength: 100
+        confirmed:
+          type: boolean
+          default: false
+        request_id:
+          type: string
+          format: uuid
+      required:
+      - expected_total
+      - payment_method
+      - request_id
+    PlatformCommand:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/PlatformCommandActionEnum'
+        name:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        tenant:
+          type: integer
+        owner:
+          type: integer
+        device:
+          type: integer
+      required:
+      - action
+    PlatformCommandActionEnum:
+      enum:
+      - create
+      - ACTIVE
+      - SUSPENDED
+      - revoke
+      - revoke_device
+      - reset
+      - unlock
+      type: string
+      description: |-
+        * `create` - create
+        * `ACTIVE` - ACTIVE
+        * `SUSPENDED` - SUSPENDED
+        * `revoke` - revoke
+        * `revoke_device` - revoke_device
+        * `reset` - reset
+        * `unlock` - unlock
+    PlatformLog:
+      type: object
+      properties:
+        actor__username:
+          type: string
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+        action:
+          type: string
+        target_id:
+          type: integer
+      required:
+      - action
+      - actor__username
+      - target_id
+      - timestamp
+    PortalEnum:
+      enum:
+      - admin
+      - web
+      type: string
+      description: |-
+        * `admin` - admin
+        * `web` - web
+    Portfolio:
+      type: object
+      properties:
+        count:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManagedRestaurant'
+        logs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformLog'
+      required:
+      - count
+      - logs
+      - pages
+      - results
+    Quote:
+      type: object
+      properties:
+        total:
+          type: string
+        balance:
+          type: string
+        discount:
+          type: string
+        order:
+          type: integer
+        qr:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - balance
+      - discount
+      - order
+      - qr
+      - total
+    RecipeData:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        item:
+          type: integer
+        ingredient:
+          type: integer
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+      required:
+      - id
+      - ingredient
+      - item
+      - quantity
+    RefundInput:
+      type: object
+      properties:
+        method:
+          $ref: '#/components/schemas/Tender'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        request_id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+          maxLength: 100
+        confirmed:
+          type: boolean
+      required:
+      - amount
+      - confirmed
+      - method
+      - reference
+      - request_id
+    RegisteredDevice:
+      type: object
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        revoked:
+          type: boolean
+      required:
+      - id
+      - label
+      - revoked
+    Report:
+      type: object
+      properties:
+        inventory:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventorySummary'
+        daily:
+          $ref: '#/components/schemas/Daily'
+        hours:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        staff:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        prep_seconds:
+          type: integer
+          nullable: true
+        revenue_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        orders_count:
+          type: integer
+        sessions_count:
+          type: integer
+        avg_ticket:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        discount:
+          type: number
+          format: double
+        tax:
+          type: number
+          format: double
+        refunds:
+          type: number
+          format: double
+        net:
+          type: number
+          format: double
+        methods:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        top_items:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - avg_ticket
+      - daily
+      - discount
+      - hours
+      - inventory
+      - methods
+      - net
+      - orders_count
+      - prep_seconds
+      - refunds
+      - revenue_total
+      - sessions_count
+      - staff
+      - tax
+      - top_items
+    RestaurantState:
+      enum:
+      - PENDING
+      - ACTIVE
+      - SUSPENDED
+      type: string
+      description: |-
+        * `PENDING` - PENDING
+        * `ACTIVE` - ACTIVE
+        * `SUSPENDED` - SUSPENDED
+    ShapeEnum:
+      enum:
+      - rectangle
+      - round
+      - square
+      type: string
+      description: |-
+        * `rectangle` - rectangle
+        * `round` - round
+        * `square` - square
+    StaffRefresh:
+      type: object
+      properties:
+        refresh:
+          type: string
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    StaffToken:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    StationEnum:
+      enum:
+      - kitchen
+      - bar
+      - grill
+      type: string
+      description: |-
+        * `kitchen` - Kitchen
+        * `bar` - Bar
+        * `grill` - Grill
+    Table:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        label:
+          type: string
+          maxLength: 50
+        capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/TableStatusEnum'
+        qr_token:
+          type: string
+          format: uuid
+          readOnly: true
+        assigned_to:
+          type: integer
+          nullable: true
+        floor:
+          type: integer
+        plan_x:
+          type: number
+          format: double
+          nullable: true
+          description: Horizontal position on floor plan (0–100%).
+        plan_y:
+          type: number
+          format: double
+          nullable: true
+          description: Vertical position on floor plan (0–100%).
+        shape:
+          $ref: '#/components/schemas/ShapeEnum'
+        plan_w:
+          type: number
+          format: double
+          description: Width on floor plan (0–100%).
+        plan_h:
+          type: number
+          format: double
+          description: Height on floor plan (0–100%).
+      required:
+      - floor
+      - id
+      - number
+      - qr_token
+    TableMove:
+      type: object
+      properties:
+        target_id:
+          type: integer
+          minimum: 1
+        merge:
+          type: boolean
+          default: false
+      required:
+      - target_id
+    TableSession:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        table:
+          allOf:
+          - $ref: '#/components/schemas/Table'
+          readOnly: true
+        cover_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+          default: true
+        opened_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - opened_at
+      - table
+    TableStatusEnum:
+      enum:
+      - free
+      - occupied
+      - reserved
+      - cleaning
+      type: string
+      description: |-
+        * `free` - Free
+        * `occupied` - Occupied
+        * `reserved` - Reserved
+        * `cleaning` - Cleaning
+    Tender:
+      enum:
+      - card
+      - online
+      - cash
+      type: string
+      description: |-
+        * `card` - card
+        * `online` - online
+        * `cash` - cash
+    Transition:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/TransitionStatusEnum'
+      required:
+      - status
+    TransitionStatusEnum:
+      enum:
+      - preparing
+      - ready
+      - served
+      type: string
+      description: |-
+        * `preparing` - preparing
+        * `ready` - ready
+        * `served` - served
+    Void:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
