@@ -7,3 +7,5 @@ Run bun run contracts, bun run check, bun run test and bun run build. Replace co
 Serve dist over HTTPS or run docker build -t baresto-web . and expose container port 80 behind TLS. Proxy /api/v2/ to Bun before the static fallback, including WebSocket upgrades. Keep the original Origin header. Only the public site origin needs to be accessible from browsers.
 
 V2 is the default. It covers login, initial business details, team management, ordering, kitchen, serving, payment and receipt printing. VITE_API_VERSION=1 selects the older Django integration for transition testing. Its additional management functions are still awaiting v2 migration. Never run two writers against production.
+
+The Manage tab opens the floor and table editor, text menu and local availability. Restaurant owners can switch the current device between branches and edit business information, tax and hours. Requires API migrations through 0005. Against an empty synthetic test deployment initialized by the backend fixture, run TEST_RESTAURANT_URL=http://127.0.0.1:5173 bunx playwright test e2e/management-v2.spec.ts. It creates and modifies records. Use a fresh database for each run.

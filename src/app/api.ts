@@ -59,8 +59,10 @@ export function useData<P extends keyof paths & `/api/v2/${string}`>(
   s: Session,
   path: P,
   query = "",
+  enabled = true,
 ) {
   return useQuery({
+    enabled,
     queryKey: [path, s.restaurantId, s.employee, s.branchId, query],
     queryFn: () => request<Result<P>>(path.slice(8) + query, s.token),
     refetchInterval: 30000,
@@ -68,11 +70,13 @@ export function useData<P extends keyof paths & `/api/v2/${string}`>(
 }
 export function update(topic: string) {
   const keys: Record<string, string[]> = {
-    orders: ["kitchen", "orders", "tables"],
+    menu: ["menu", "catalog"],
+    layout: ["layout", "tables"],
+    orders: ["kitchen", "orders", "tables", "layout"],
     kitchen: ["kitchen", "orders"],
     service: ["orders"],
     checkout: ["orders", "bills", "tables"],
-    payments: ["orders", "bills", "tables"],
+    payments: ["orders", "bills", "tables", "layout"],
     team: ["team"],
   };
   if (keys[topic])

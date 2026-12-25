@@ -229,6 +229,7 @@ function Portal() {
         </section>
       ) : (
         <Operations
+          refresh={refresh}
           key={s.restaurantId + "-" + s.employee + "-" + s.branchId}
           s={s}
         />

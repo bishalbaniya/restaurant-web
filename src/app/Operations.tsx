@@ -9,7 +9,7 @@ import {
   type Session,
   type Result,
 } from "./api";
-import Team from "./Team";
+import Manage from "./Manage";
 type Table = Result<"/api/v2/tables">[number];
 type Draft = Body<"/api/v2/orders">;
 type Payment = Body<"/api/v2/payments">;
@@ -43,7 +43,13 @@ export function List({
     <small>Nothing here yet</small>
   );
 }
-export default function Operations({ s }: { s: Session }) {
+export default function Operations({
+  s,
+  refresh,
+}: {
+  s: Session;
+  refresh: () => Promise<void>;
+}) {
   const tabs =
     s.role === "kitchen"
       ? ["Kitchen"]
@@ -57,7 +63,7 @@ export default function Operations({ s }: { s: Session }) {
               "Kitchen",
               "Checkout",
               "Receipts",
-              ...(s.owner ? ["Team"] : []),
+              ...(s.role === "admin" || s.role === "manager" ? ["Manage"] : []),
             ];
   const [tab, go] = useState(tabs[0]),
     [error, show] = useState(""),
@@ -128,8 +134,8 @@ export default function Operations({ s }: { s: Session }) {
             <button onClick={() => go("Kitchen")}>Kitchen</button>
           )}
         </div>
-        {tab === "Team" ? (
-          <Team {...props} />
+        {tab === "Manage" ? (
+          <Manage {...props} refresh={refresh} />
         ) : tab === "Kitchen" ? (
           <Kitchen {...props} />
         ) : tab === "Tables" ? (
