@@ -104,23 +104,30 @@ export default function Operations({ s }: { s: Session }) {
   return (
     <>
       {s.role !== "admin" && <Notices s={s} />}
-      <nav>
-        {tabs.map((t) => (
-          <button
-            key={t}
-            aria-pressed={t === tab}
-            onClick={() => {
-              go(t);
-              show("");
-            }}
-          >
-            {t}
-          </button>
-        ))}
+      <nav aria-label="Workspace">
+        {tabs
+          .filter((t) => t !== "Kitchen" || tabs.length === 1)
+          .map((t) => (
+            <button
+              key={t}
+              aria-pressed={t === tab}
+              onClick={() => {
+                go(t);
+                show("");
+              }}
+            >
+              {t}
+            </button>
+          ))}
       </nav>
       {error && <p role="alert">{error}</p>}
       <fieldset disabled={busy} className="min-w-0 grid gap-4">
-        <h1>{tab}</h1>
+        <div className="row">
+          <h1>{tab}</h1>
+          {tabs.length > 1 && tabs.includes("Kitchen") && tab !== "Kitchen" && (
+            <button onClick={() => go("Kitchen")}>Kitchen</button>
+          )}
+        </div>
         {tab === "Team" ? (
           <Team {...props} />
         ) : tab === "Kitchen" ? (
@@ -158,7 +165,7 @@ function Tables({
   const q = useData(s, "/api/v2/tables");
   return (
     <>
-      <div className="row">
+      <div className="row service-actions">
         <button className="primary" onClick={() => start("takeaway")}>
           Takeaway
         </button>
@@ -168,7 +175,7 @@ function Tables({
       </div>
       <List query={q}>
         {q.data?.map((t) => (
-          <article key={t.id}>
+          <article className="table-tile" key={t.id}>
             <small>
               {t.floor} · {t.capacity} seats
             </small>

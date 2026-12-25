@@ -132,3 +132,78 @@ input[type="checkbox"] {
     display: block;
   }
 }
+.identity button,
+.service-actions button {
+  min-height: 52px;
+}
+.identity input {
+  min-height: 52px;
+}
+.service-actions button {
+  flex: 1;
+}
+.table-tile {
+  position: relative;
+  gap: 7px;
+}
+.table-tile button {
+  padding: 0;
+  text-align: left;
+  min-height: 32px;
+}
+.table-tile button:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.table-tile:has(button:enabled:hover) {
+  border-color: var(--green);
+}
+.table-tile button:disabled {
+  cursor: default;
+}
+@media screen and (max-width: 680px) {
+  .shell {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .shell header {
+    gap: 0;
+    margin-bottom: 4px;
+  }
+  .shell header span {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .shell header button {
+    padding-inline: 0;
+    font-size: 15px;
+  }
+  .shell nav {
+    position: fixed;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: white;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: safe center;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    margin: 0;
+    gap: 0;
+  }
+  nav button {
+    font-size: 14px;
+    flex-shrink: 0;
+    padding: 8px 4px;
+  }
+  .gridlist:has(.table-tile) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .table-tile:only-child {
+    grid-column: 1/-1;
+  }
+}
