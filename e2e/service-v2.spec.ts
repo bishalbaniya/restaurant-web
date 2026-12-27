@@ -28,13 +28,16 @@ test("service through payment, receipt and table release", async ({
     c = await login("cashier");
   await w.reload();
   await click(w, "Start order");
-  await click(w, "Increase quantity");
-  await click(w, "Add item");
+  const tea = w
+    .locator("article")
+    .filter({ has: w.getByRole("heading", { name: /House tea/ }) });
+  await tea.getByLabel("Increase quantity").click();
+  await tea.getByRole("button", { name: "Add item" }).click();
   await w.getByText("Add order note").click();
   await w.getByLabel("Order note").fill("Together please");
-  await w.getByText("✎ Add note").click();
-  await w.getByPlaceholder("Preparation notes").fill("No salt");
-  await click(w, "Add item");
+  await tea.getByText("✎ Add note").click();
+  await tea.getByPlaceholder("Preparation notes").fill("No salt");
+  await tea.getByRole("button", { name: "Add item" }).click();
   await click(w, "Send to kitchen");
   const ticket = k.locator("article").filter({ hasText: "Together please" });
   await expect(ticket).toHaveCount(1);
