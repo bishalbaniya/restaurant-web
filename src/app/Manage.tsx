@@ -1,215 +1,303 @@
-import Catalog from "./Catalog";
-import Layout from "./Layout";
+import BranchTools from "./BranchTools";
 import { useState } from "react";
-import { useData, request, cache, type Session, type Result } from "./api";
-import Team from "./Team";
-type Props = {
+import { useQuery } from "@tanstack/react-query";
+import { request, cache, type Session } from "./api";
+import {
+  organize,
+  detail,
+  type Tab,
+  initial,
+  formFields,
+  editValue,
+  command,
+  type Entry,
+  type Inventory,
+  type Section,
+} from "./dining";
+export default function Manage({
+  s,
+  run,
+  refresh,
+}: {
   s: Session;
   run: (fn: () => Promise<void>) => void;
   refresh: () => Promise<void>;
-};
-type Settings = Result<"/api/v2/settings">;
-const labels = {
-  name: "Restaurant name",
-  legalName: "Legal name",
-  pan: "PAN",
-  vat: "VAT (optional)",
-  phone: "Phone",
-  email: "Email",
-  address: "Address",
-  tax: "Branch tax (%)",
-};
-const days = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
-export default function Manage(props: Props) {
-  const { s, run, refresh } = props;
-  const [page, go] = useState(""),
-    [saved, show] = useState(false);
-  const team = useData(s, "/api/v2/team", "", s.owner);
-  if (page)
+}) {
+  const [tab, switchTab] = useState<Tab>("Menu");
+  const [branchId, selectBranch] = useState(s.branchId);
+  const [kind, choose] = useState<Section>("menu");
+  const [row, edit] = useState<Entry>();
+  const [search, find] = useState("");
+  const q = useQuery({
+    queryKey: ["dining", s.restaurantId],
+    queryFn: () => request<Inventory>("dining", s.token),
+  });
+  const [tools, setTools] = useState(false);
+  const data = q.data;
+  if (tools)
     return (
       <section>
-        <button onClick={() => go("")}>Back to management</button>
-        {page === "catalog" ? (
-          <Catalog {...props} />
-        ) : page === "layout" ? (
-          <Layout {...props} />
-        ) : page === "team" ? (
-          <Team {...props} />
-        ) : (
-          <SettingsForm
-            {...props}
-            done={() => {
-              go("");
-              show(true);
-            }}
-          />
-        )}
-      </section>
-    );
-  return (
-    <section>
-      {saved && <p role="status">Settings saved</p>}
-      <button onClick={() => go("catalog")}>Menu and availability</button>
-      <button onClick={() => go("layout")}>Floors and tables</button>
-      {s.owner && (
-        <>
-          <article>
-            <h2>Working branch</h2>
-            {team.isError ? (
-              <button onClick={() => team.refetch()}>Retry</button>
-            ) : (
-              team.data?.branches.map((b) => (
-                <button
-                  key={b.id}
-                  aria-pressed={s.branchId === b.id}
-                  disabled={s.branchId === b.id}
-                  onClick={() =>
-                    run(async () => {
-                      await request("account/branch", s.token, {
-                        branch: b.id,
-                      });
-                      cache.clear();
-                      await refresh();
-                    })
-                  }
-                >
-                  {b.name}
-                  {b.id === s.branchId ? " · Current" : ""}
-                </button>
-              ))
-            )}
-          </article>
-          <button className="primary" onClick={() => go("settings")}>
-            Restaurant settings
-          </button>
-          <button onClick={() => go("team")}>Employees and branches</button>
-        </>
-      )}
-    </section>
-  );
-}
-function SettingsForm(props: Props & { done: () => void }) {
-  const q = useData(props.s, "/api/v2/settings");
-  if (!q.data)
-    return (
-      <button onClick={() => q.refetch()}>
-        {q.isError ? "Retry loading settings" : "Loading…"}
-      </button>
-    );
-  return <Fields {...props} initial={q.data} />;
-}
-function Fields({
-  s,
-  run,
-  initial,
-  refresh,
-  done,
-}: Props & { initial: Settings; done: () => void }) {
-  const [data, set] = useState(initial);
-  const [hours, enable] = useState(!!data.hours.length);
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        run(async () => {
-          await request("settings", s.token, data);
-          await cache.invalidateQueries({ queryKey: ["/api/v2/settings"] });
-          await refresh();
-          done();
-        });
-      }}
-    >
-      <h2>Restaurant settings</h2>
-      {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => (
-        <label key={k}>
-          {labels[k]}
-          <input
-            type={k === "email" ? "email" : "text"}
-            value={data[k] ?? ""}
-            required={k !== "vat"}
-            onChange={(e) => set({ ...data, [k]: e.target.value })}
-          />
-        </label>
-      ))}
-      <h2>{s.branch} · Opening hours</h2>
-      {!hours ? (
         <button
-          type="button"
           onClick={() => {
-            enable(true);
-            set({
-              ...data,
-              hours: days.map((_, day) => ({
-                day,
-                open: "09:00",
-                close: "18:00",
-                closed: true,
-              })),
-            });
+            setTools(false);
+            void q.refetch();
           }}
         >
-          Set weekly hours
+          Back to Manage
         </button>
-      ) : (
-        days.map((label, day) => {
-          const h = data.hours.find((v) => v.day === day);
-          function change(p: Partial<Settings["hours"][number]>) {
-            set({
-              ...data,
-              hours: [
-                ...data.hours.filter((v) => v.day !== day),
-                {
-                  day,
-                  open: "09:00",
-                  close: "18:00",
-                  closed: false,
-                  ...h,
-                  ...p,
-                },
-              ],
-            });
-          }
-          return (
-            <article key={day}>
-              <div className="row">
-                <strong>{label}</strong>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!!h && !h.closed}
-                    onChange={(e) => change({ closed: !e.target.checked })}
-                  />{" "}
-                  Open
-                </label>
-              </div>
-              {h && !h.closed && (
-                <div className="grid grid-cols-2 gap-2">
-                  {(["open", "close"] as const).map((k) => (
-                    <label key={k}>
-                      {k}
-                      <input
-                        type="time"
-                        required
-                        value={h[k]}
-                        onChange={(e) => change({ [k]: e.target.value })}
-                      />
-                    </label>
+        <BranchTools s={s} refresh={refresh} run={run} />
+      </section>
+    );
+  if (!data)
+    return q.isError ? (
+      <button onClick={() => q.refetch()}>Retry loading settings</button>
+    ) : (
+      <div className="skeleton" />
+    );
+  function save(body: object) {
+    run(async () => {
+      await request("dining", s.token, body);
+      await cache.invalidateQueries();
+      edit(undefined);
+      if (kind === "profile") await refresh();
+    });
+  }
+  const branch = data.branch.find((b) => b.id === branchId) ?? data.branch[0];
+  const { blocks, rootKind, groupKind, itemKind } = organize(
+    data,
+    tab,
+    branch?.id ?? "",
+    search,
+  );
+  function open(section: Section, entry: Entry) {
+    choose(section);
+    edit(entry);
+    window.scrollTo(0, 0);
+  }
+  const current = row;
+  if (current)
+    return (
+      <form
+        className="editor"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") edit(undefined);
+        }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          save(command(kind, current));
+        }}
+      >
+        <h2>
+          {kind === "profile"
+            ? "Restaurant details"
+            : (current.id ? "Edit " : "New ") + kind}
+        </h2>
+        {formFields(data, kind, current).map(
+          ({ key, label, optional, options }) => (
+            <label key={key}>
+              {label[0].toUpperCase() + label.slice(1)}
+              {options ? (
+                <select
+                  required={!optional}
+                  value={String(current[key] ?? "")}
+                  onChange={(e) =>
+                    edit(editValue(current, key, e.target.value))
+                  }
+                >
+                  {!options.length && (
+                    <option value="">Create a {label} first</option>
+                  )}
+                  {options.map(([value, text]) => (
+                    <option key={value} value={value}>
+                      {text}
+                    </option>
                   ))}
-                </div>
+                </select>
+              ) : (
+                <input
+                  autoFocus={key === "name"}
+                  required={!optional}
+                  type={
+                    key === "capacity"
+                      ? "number"
+                      : key === "logo" || key === "qr"
+                        ? "url"
+                        : "text"
+                  }
+                  value={String(current[key] ?? "")}
+                  onChange={(e) =>
+                    edit(editValue(current, key, e.target.value))
+                  }
+                />
               )}
-            </article>
-          );
-        })
+            </label>
+          ),
+        )}
+        <div className="row">
+          <button className="primary">Save changes</button>
+          <button type="button" onClick={() => edit(undefined)}>
+            Cancel
+          </button>
+          {current.id && kind !== "profile" && (
+            <button
+              type="button"
+              className="danger"
+              onClick={() =>
+                confirm("Remove " + current.name + "?") &&
+                save({ kind: "remove", target: kind, id: current.id })
+              }
+            >
+              Remove
+            </button>
+          )}
+        </div>
+      </form>
+    );
+  return (
+    <section className="management">
+      <div className="manage-tabs">
+        {(["Menu", "Restaurant"] as const).map((t) => (
+          <button
+            key={t}
+            aria-pressed={tab === t}
+            onClick={() => {
+              switchTab(t);
+              find("");
+            }}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      {tab === "Restaurant" && (
+        <>
+          <button
+            className="business-summary row"
+            onClick={() => open("profile", data.profile[0])}
+          >
+            <span>
+              {data.profile[0].name}
+              <small>
+                {data.profile[0].pan
+                  ? "PAN " + data.profile[0].pan
+                  : "Logo, PAN, payment QR and color"}
+              </small>
+            </span>
+            <span>Edit details</span>
+          </button>
+          <button className="secondary" onClick={() => setTools(true)}>
+            Branch tools
+          </button>
+          {data.branch.length > 1 && (
+            <label>
+              Branch
+              <select
+                value={branch?.id}
+                onChange={(e) => {
+                  selectBranch(e.target.value);
+                  find("");
+                }}
+              >
+                {data.branch.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
       )}
-      <button className="primary">Save settings</button>
-    </form>
+      <div className="manage-tools">
+        <input
+          type="search"
+          aria-label={tab === "Menu" ? "Search menu" : "Search seating"}
+          placeholder={
+            tab === "Menu"
+              ? "Find a dish or category"
+              : "Find a floor, room or table"
+          }
+          value={search}
+          onChange={(e) => find(e.target.value)}
+        />
+        <button
+          className="secondary"
+          onClick={() =>
+            open(
+              rootKind,
+              initial(rootKind, tab === "Restaurant" ? branch?.id : undefined),
+            )
+          }
+        >
+          Add {rootKind}
+        </button>
+      </div>
+      {blocks.map(({ root, groups }) => (
+        <section className="manage-block" key={rootKind + root.id}>
+          <div className="row">
+            <h2>{root.name}</h2>
+            <div className="flex flex-wrap">
+              <button
+                aria-label={"Edit " + root.name}
+                onClick={() => open(rootKind, root)}
+              >
+                Edit
+              </button>
+              <button
+                className="secondary"
+                onClick={() => open(groupKind, initial(groupKind, root.id))}
+              >
+                Add {groupKind}
+              </button>
+            </div>
+          </div>
+          {groups.map(({ entry, name, items, create }) => (
+            <div className="manage-group" key={entry?.id ?? "open"}>
+              <div className="row">
+                <div className="flex min-w-0 items-center gap-2">
+                  <h3>{name}</h3>
+                  {entry && (
+                    <button
+                      aria-label={"Edit " + name}
+                      onClick={() => open(groupKind, entry)}
+                    >
+                      Edit
+                    </button>
+                  )}
+                </div>
+                <button
+                  className="primary"
+                  onClick={() => open(itemKind, create)}
+                >
+                  Add {itemKind}
+                </button>
+              </div>
+              {items.map((item) => (
+                <button
+                  className="row manage-item"
+                  key={item.id}
+                  onClick={() => open(itemKind, item)}
+                >
+                  <span>{item.name}</span>
+                  <small>{detail(item)}</small>
+                </button>
+              ))}
+            </div>
+          ))}
+          {!groups.length && !search && (
+            <small>Add a category to start listing dishes.</small>
+          )}
+        </section>
+      ))}
+      {!blocks.length && (
+        <p className="empty-state">
+          {search
+            ? "No matches"
+            : tab === "Menu"
+              ? "Add your first menu to get started."
+              : "Add a floor to start arranging tables."}
+        </p>
+      )}
+    </section>
   );
 }

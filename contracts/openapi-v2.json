@@ -183,16 +183,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 256
-                  },
-                  "code": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
                   }
                 },
                 "required": [
                   "username",
-                  "password",
-                  "code"
+                  "password"
                 ],
                 "additionalProperties": false
               }
@@ -971,7 +966,7 @@
                   "restaurant": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 100
+                    "maxLength": 200
                   },
                   "username": {
                     "type": "string",
@@ -1012,6 +1007,21 @@
                       "type": "string"
                     },
                     "restaurantId": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "logo": {
+                      "type": "string"
+                    },
+                    "qr": {
+                      "type": "string"
+                    },
+                    "pan": {
+                      "type": "string"
+                    },
+                    "color": {
                       "type": "string"
                     },
                     "branch": {
@@ -1065,6 +1075,11 @@
                     "owner",
                     "restaurant",
                     "restaurantId",
+                    "slug",
+                    "logo",
+                    "qr",
+                    "pan",
+                    "color",
                     "branch",
                     "branchId",
                     "role",
@@ -1168,6 +1183,21 @@
                     "restaurantId": {
                       "type": "string"
                     },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "logo": {
+                      "type": "string"
+                    },
+                    "qr": {
+                      "type": "string"
+                    },
+                    "pan": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
                     "branch": {
                       "type": [
                         "string",
@@ -1219,6 +1249,11 @@
                     "owner",
                     "restaurant",
                     "restaurantId",
+                    "slug",
+                    "logo",
+                    "qr",
+                    "pan",
+                    "color",
                     "branch",
                     "branchId",
                     "role",
@@ -1413,6 +1448,35 @@
                     "properties": {
                       "action": {
                         "type": "string",
+                        "const": "self"
+                      },
+                      "username": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "current": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "password": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "username",
+                      "current"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
                         "const": "create"
                       },
                       "username": {
@@ -1440,6 +1504,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "direct": {
+                        "type": "boolean"
                       },
                       "password": {
                         "type": "string",
@@ -1518,6 +1585,9 @@
                       "action": {
                         "type": "string",
                         "const": "reset"
+                      },
+                      "direct": {
+                        "type": "boolean"
                       },
                       "id": {
                         "type": "string",
@@ -2971,6 +3041,665 @@
         }
       }
     },
+    "/api/v2/brand/{slug}": {
+      "get": {
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "logo": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "logo",
+                    "color"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Session unavailable"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "409": {
+            "description": "State changed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v2/dining": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "branch": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "floor": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "parent"
+                        ]
+                      }
+                    },
+                    "room": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "parent"
+                        ]
+                      }
+                    },
+                    "table": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "string"
+                          },
+                          "room": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "capacity": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "parent",
+                          "room",
+                          "capacity"
+                        ]
+                      }
+                    },
+                    "menu": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "category": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "parent"
+                        ]
+                      }
+                    },
+                    "dish": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parent": {
+                            "type": "string"
+                          },
+                          "price": {
+                            "type": "string"
+                          },
+                          "station": {
+                            "type": "string"
+                          },
+                          "available": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "parent",
+                          "price",
+                          "station",
+                          "available"
+                        ]
+                      }
+                    },
+                    "profile": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "logo": {
+                            "type": "string"
+                          },
+                          "qr": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string"
+                          },
+                          "pan": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "logo",
+                          "qr",
+                          "color",
+                          "pan"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "branch",
+                    "floor",
+                    "room",
+                    "table",
+                    "menu",
+                    "category",
+                    "dish",
+                    "profile"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Session unavailable"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "409": {
+            "description": "State changed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "profile"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "pan": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "logo": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": ""
+                          },
+                          {
+                            "type": "string",
+                            "maxLength": 2048,
+                            "format": "uri"
+                          }
+                        ]
+                      },
+                      "qr": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": ""
+                          },
+                          {
+                            "type": "string",
+                            "maxLength": 2048,
+                            "format": "uri"
+                          }
+                        ]
+                      },
+                      "color": {
+                        "type": "string",
+                        "enum": [
+                          "#17634e",
+                          "#963f27",
+                          "#754325",
+                          "#384e70"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name",
+                      "pan",
+                      "logo",
+                      "qr",
+                      "color"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "floor"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "parent": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name",
+                      "parent"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "room"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "parent": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name",
+                      "parent"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "table"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 50
+                      },
+                      "parent": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "room": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[1-9]\\d{0,17}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 500
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name",
+                      "parent",
+                      "room",
+                      "capacity"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "menu"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "category"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "parent": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name",
+                      "parent"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "dish"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "parent": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "price": {
+                        "type": "string",
+                        "pattern": "^\\d{1,8}(\\.\\d{1,2})?$"
+                      },
+                      "station": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "available": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name",
+                      "parent",
+                      "price",
+                      "station",
+                      "available"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "remove"
+                      },
+                      "target": {
+                        "type": "string",
+                        "enum": [
+                          "branch",
+                          "staff",
+                          "floor",
+                          "room",
+                          "table",
+                          "menu",
+                          "category",
+                          "dish"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "target",
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Session unavailable"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "409": {
+            "description": "State changed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
     "/api/v2/notices": {
       "get": {
         "security": [
@@ -3087,6 +3816,193 @@
       }
     },
     "/api/v2/tables": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "reserve"
+                      },
+                      "table": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "customer": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "guests": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 999
+                      },
+                      "starts": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 15,
+                        "maximum": 720
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "table",
+                      "customer",
+                      "guests",
+                      "starts",
+                      "minutes"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "cancel"
+                      },
+                      "table": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "booking": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "table",
+                      "booking"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "seat"
+                      },
+                      "table": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "booking": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "table"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "release"
+                      },
+                      "table": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "session": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "table",
+                      "session"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "move"
+                      },
+                      "table": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "session": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      },
+                      "target": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,17}$"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "table",
+                      "session",
+                      "target"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Session unavailable"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "409": {
+            "description": "State changed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
       "get": {
         "security": [
           {
@@ -3127,6 +4043,49 @@
                       },
                       "checkout": {
                         "type": "boolean"
+                      },
+                      "billable": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "ordered": {
+                        "type": "boolean"
+                      },
+                      "bookings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "customer": {
+                              "type": "string"
+                            },
+                            "guests": {
+                              "type": "number"
+                            },
+                            "starts": {
+                              "type": "string"
+                            },
+                            "ends": {
+                              "type": "string"
+                            },
+                            "active": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "customer",
+                            "guests",
+                            "starts",
+                            "ends",
+                            "active"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -3136,7 +4095,10 @@
                       "capacity",
                       "status",
                       "session",
-                      "checkout"
+                      "checkout",
+                      "billable",
+                      "ordered",
+                      "bookings"
                     ]
                   }
                 }
@@ -4046,7 +5008,7 @@
                   "restaurant": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 100
+                    "maxLength": 200
                   },
                   "username": {
                     "type": "string",
@@ -4087,6 +5049,21 @@
                       "type": "string"
                     },
                     "restaurantId": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "logo": {
+                      "type": "string"
+                    },
+                    "qr": {
+                      "type": "string"
+                    },
+                    "pan": {
+                      "type": "string"
+                    },
+                    "color": {
                       "type": "string"
                     },
                     "branch": {
@@ -4143,6 +5120,11 @@
                     "owner",
                     "restaurant",
                     "restaurantId",
+                    "slug",
+                    "logo",
+                    "qr",
+                    "pan",
+                    "color",
                     "branch",
                     "branchId",
                     "role",
@@ -4247,6 +5229,21 @@
                     "restaurantId": {
                       "type": "string"
                     },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "logo": {
+                      "type": "string"
+                    },
+                    "qr": {
+                      "type": "string"
+                    },
+                    "pan": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
                     "branch": {
                       "type": [
                         "string",
@@ -4292,6 +5289,11 @@
                     "owner",
                     "restaurant",
                     "restaurantId",
+                    "slug",
+                    "logo",
+                    "qr",
+                    "pan",
+                    "color",
                     "branch",
                     "branchId",
                     "role",
@@ -4366,6 +5368,21 @@
                     "restaurantId": {
                       "type": "string"
                     },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "logo": {
+                      "type": "string"
+                    },
+                    "qr": {
+                      "type": "string"
+                    },
+                    "pan": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
                     "branch": {
                       "type": [
                         "string",
@@ -4420,6 +5437,11 @@
                     "owner",
                     "restaurant",
                     "restaurantId",
+                    "slug",
+                    "logo",
+                    "qr",
+                    "pan",
+                    "color",
                     "branch",
                     "branchId",
                     "role",
@@ -4666,6 +5688,9 @@
                       "id": {
                         "type": "string"
                       },
+                      "orderNote": {
+                        "type": "string"
+                      },
                       "ticket": {
                         "type": "string"
                       },
@@ -4706,6 +5731,7 @@
                     },
                     "required": [
                       "id",
+                      "orderNote",
                       "ticket",
                       "station",
                       "minutes",

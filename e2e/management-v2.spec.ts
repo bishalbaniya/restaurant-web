@@ -17,11 +17,13 @@ test("owner settings, branch, table and text menu", async ({ page: p }) => {
   const fill = (label: string, value: string) =>
     p.getByLabel(label, { exact: true }).fill(value);
   await p.goto(process.env.TEST_RESTAURANT_URL!);
-  await fill("Restaurant identifier", "restaurant-manager");
+  await fill("Restaurant name", "Restaurant Manager");
   await fill("Username", "admin");
   await fill("Password", "kitchen1234");
   await click("Sign in");
   await click("Manage");
+  await click("Restaurant");
+  await click("Branch tools");
   await click("Restaurant settings");
   await fill("PAN", "123");
   await fill("Phone", "456");
@@ -35,6 +37,8 @@ test("owner settings, branch, table and text menu", async ({ page: p }) => {
   await click("Riverside");
   await expect(p.locator("header")).toContainText("Riverside");
   await click("Manage");
+  await click("Restaurant");
+  await click("Branch tools");
   await click("Floors and tables");
   await click("Add floor");
   await fill("Floor name", "Patio");
@@ -63,7 +67,7 @@ test("owner settings, branch, table and text menu", async ({ page: p }) => {
   await p
     .locator("article")
     .filter({ hasText: "Patio booth" })
-    .getByRole("button")
+    .getByRole("button", { name: "Start order" })
     .click();
   await expect(p.getByText(/Pudding/)).toBeVisible();
 });

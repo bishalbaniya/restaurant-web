@@ -1,3 +1,4 @@
+import { Alerts } from "./Alerts";
 import { useState } from "react";
 import { useData, request, type Session } from "./api";
 export function Notices({ s }: { s: Session }) {
@@ -5,30 +6,34 @@ export function Notices({ s }: { s: Session }) {
   const [collapsed, fold] = useState(false),
     [failed, error] = useState(false);
   const first = q.data?.[0];
-  if (!first) return null;
+  const alerts = <Alerts key={s.branchId} ids={q.data?.map((n) => n.id)} />;
+  if (!first) return alerts;
   return (
-    <aside className="row bg-emerald-100 rounded-xl" aria-live="polite">
-      <button aria-expanded={!collapsed} onClick={() => fold(!collapsed)}>
-        {collapsed
-          ? q.data?.length + " alerts · Show"
-          : first.message + " · Hide"}
-      </button>
-      {!collapsed && (
-        <button
-          onClick={async () => {
-            try {
-              await request("notices/" + first.id + "/dismiss", s.token, {});
-              error(false);
-              await q.refetch();
-            } catch {
-              error(true);
-            }
-          }}
-        >
-          Dismiss
+    <>
+      {alerts}
+      <aside className="row bg-amber-50 rounded-xl" aria-live="polite">
+        <button aria-expanded={!collapsed} onClick={() => fold(!collapsed)}>
+          {collapsed
+            ? q.data?.length + " alerts · Show"
+            : first.message + " · Hide"}
         </button>
-      )}
-      {failed && <span role="alert">Couldn’t dismiss. Retry.</span>}
-    </aside>
+        {!collapsed && (
+          <button
+            onClick={async () => {
+              try {
+                await request("notices/" + first.id + "/dismiss", s.token, {});
+                error(false);
+                await q.refetch();
+              } catch {
+                error(true);
+              }
+            }}
+          >
+            Dismiss
+          </button>
+        )}
+        {failed && <span role="alert">Couldn’t dismiss. Retry.</span>}
+      </aside>
+    </>
   );
 }

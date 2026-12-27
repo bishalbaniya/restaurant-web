@@ -5,10 +5,21 @@ import { cache, Failure, request, update, type Session } from "./api";
 import Operations from "./Operations";
 import "./style.css";
 function Portal() {
+  const [restaurant, remember] = useState(
+    () => localStorage.getItem("restaurantName") || "",
+  );
   const [s, set] = useState<Session | null>(null),
     [busy, wait] = useState(true),
     [error, show] = useState("");
-  const [slug, remember] = useState(localStorage.getItem("workspace") || "");
+  useEffect(() => {
+    document.title = s?.restaurant || "Restaurant Manager";
+    const color = s?.color && s.color !== "#17634e" ? s.color : "#ab4526";
+    document.documentElement.style.setProperty("--green", color);
+    if (s) {
+      remember(s.restaurant);
+      localStorage.setItem("restaurantName", s.restaurant);
+    }
+  }, [s]);
   function replace(next: Session | null) {
     cache.clear();
     set(next);
@@ -95,15 +106,11 @@ function Portal() {
       ws?.close();
     };
   }, [s]);
-  async function exit(change = false) {
+  async function exit() {
     wait(true);
     try {
       await request("browser/session", undefined, undefined, "DELETE");
       replace(null);
-      if (change) {
-        localStorage.removeItem("workspace");
-        remember("");
-      }
       show("");
     } catch {
       show("Sign out failed. Reconnect and retry.");
@@ -119,7 +126,7 @@ function Portal() {
     try {
       if (!s) {
         const next = await request<Session>("browser/session", undefined, body);
-        localStorage.setItem("workspace", slug);
+
         replace(next);
       } else if (s.temporary) {
         await request("account/password", s.token, body);
@@ -162,79 +169,105 @@ function Portal() {
     phone: "Phone",
     email: "Email",
   };
+  const needsForm = !s || s.temporary || !s.setup;
   return (
-    <main className={s ? "shell" : "login"}>
+    <>
       {s && (
-        <header>
-          <span>
-            {s.restaurant} · {s.branch || s.username}
-          </span>
-          <button disabled={busy} onClick={() => exit(true)}>
-            Switch restaurant
-          </button>
-          <button disabled={busy} onClick={() => exit()}>
-            Sign out
-          </button>
+        <header className="workspace-header">
+          <div className="shell workspace-header-inner">
+            {s.logo && <img className="brand-logo" src={s.logo} alt="" />}
+            <div className="workspace-identity">
+              <strong>{s.restaurant}</strong>
+              <small>
+                {[s.branch, s.username, s.pan && "PAN " + s.pan]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+            </div>
+            {s.qr && (
+              <details className="payment-code">
+                <summary>QR</summary>
+                <img alt="Payment QR" src={s.qr} />
+              </details>
+            )}
+            <button disabled={busy} onClick={exit}>
+              Sign out
+            </button>
+          </div>
         </header>
       )}
-      {error && <p role="alert">{error}</p>}
-      {!s || s.temporary || !s.setup ? (
-        <form onSubmit={submit} className="identity">
-          <strong>BARESTO</strong>
-          <h1>
-            {!s
-              ? "Start your shift"
-              : s.temporary
-                ? "Change password"
-                : "Set up your restaurant"}
-          </h1>
-          {!s && (
-            <label>
-              Restaurant identifier
-              <input
-                name="restaurant"
-                value={slug}
-                onChange={(e) => remember(e.target.value)}
-                required
-                autoCapitalize="none"
-              />
-            </label>
-          )}
-          {fields.map((name) => (
-            <label key={name}>
-              {labels[name]}
-              <input
-                name={name}
-                type={
-                  ["password", "current"].includes(name)
-                    ? "password"
-                    : name === "email"
-                      ? "email"
-                      : "text"
-                }
-                defaultValue={name === "name" ? s?.restaurant : undefined}
-                required={name !== "vat"}
-                minLength={s && name === "password" ? 12 : 1}
-              />
-            </label>
-          ))}
-          <button className="primary" disabled={busy}>
-            {busy ? "Please wait…" : s ? "Continue" : "Sign in"}
-          </button>
-        </form>
-      ) : s.status !== "ACTIVE" ? (
-        <section>
-          <h1>Waiting for activation</h1>
-          <button onClick={refresh}>Check status</button>
-        </section>
-      ) : (
-        <Operations
-          refresh={refresh}
-          key={s.restaurantId + "-" + s.employee + "-" + s.branchId}
-          s={s}
-        />
-      )}
-    </main>
+      <main className={s ? "shell workspace" : "shell login"}>
+        {error && !needsForm && <p role="alert">{error}</p>}
+        {needsForm ? (
+          <form onSubmit={submit} className="identity">
+            <h1>
+              {!s
+                ? "Sign in"
+                : s.temporary
+                  ? "Change password"
+                  : "Set up your restaurant"}
+            </h1>
+            {!s && (
+              <label>
+                Restaurant name
+                <input
+                  name="restaurant"
+                  required
+                  maxLength={200}
+                  autoComplete="organization"
+                  value={restaurant}
+                  onChange={(e) => remember(e.target.value)}
+                />
+              </label>
+            )}
+            {fields.map((name) => (
+              <label key={name}>
+                {labels[name]}
+                <input
+                  name={name}
+                  type={
+                    ["password", "current"].includes(name)
+                      ? "password"
+                      : name === "email"
+                        ? "email"
+                        : "text"
+                  }
+                  defaultValue={name === "name" ? s?.restaurant : undefined}
+                  autoComplete={
+                    name === "username"
+                      ? "username"
+                      : name === "password"
+                        ? s
+                          ? "new-password"
+                          : "current-password"
+                        : name === "current"
+                          ? "current-password"
+                          : undefined
+                  }
+                  required={name !== "vat"}
+                  minLength={s && name === "password" ? 12 : 1}
+                />
+              </label>
+            ))}
+            {error && <p role="alert">{error}</p>}
+            <button className="primary" disabled={busy}>
+              {busy ? "Please wait…" : s ? "Continue" : "Sign in"}
+            </button>
+          </form>
+        ) : s.status !== "ACTIVE" ? (
+          <section className="identity">
+            <h1>Waiting for activation</h1>
+            <button onClick={refresh}>Check status</button>
+          </section>
+        ) : (
+          <Operations
+            refresh={refresh}
+            key={s.restaurantId + "-" + s.employee + "-" + s.branchId}
+            s={s}
+          />
+        )}
+      </main>
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(

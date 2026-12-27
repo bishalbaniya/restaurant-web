@@ -1,3 +1,6 @@
+import BranchTools from "./BranchTools";
+import { Alerts } from "./Alerts";
+import Manage from "./Manage";
 import { Notices } from "./Notices";
 import { useState, type ReactNode } from "react";
 import {
@@ -9,7 +12,7 @@ import {
   type Session,
   type Result,
 } from "./api";
-import Manage from "./Manage";
+import Team from "./Team";
 type Table = Result<"/api/v2/tables">[number];
 type Draft = Body<"/api/v2/orders">;
 type Payment = Body<"/api/v2/payments">;
@@ -32,15 +35,16 @@ export function List({
   };
   children: ReactNode;
 }) {
-  if (query.isPending) return <p>Loading…</p>;
+  if (query.isPending)
+    return <div className="skeleton" role="status" aria-label="Loading" />;
   if (query.isError)
     return (
       <button onClick={() => query.refetch()}>Unable to load. Retry</button>
     );
-  return query.data?.length ? (
+  return query.data?.length && children ? (
     <div className="gridlist">{children}</div>
   ) : (
-    <small>Nothing here yet</small>
+    <p className="empty-state">Nothing here yet</p>
   );
 }
 export default function Operations({
@@ -63,23 +67,36 @@ export default function Operations({
               "Kitchen",
               "Checkout",
               "Receipts",
-              ...(s.role === "admin" || s.role === "manager" ? ["Manage"] : []),
+              ...(s.owner ? ["Team", "Manage"] : ["Manage"]),
             ];
   const [tab, go] = useState(tabs[0]),
     [error, show] = useState(""),
     [busy, wait] = useState(false);
   const key = ["round", s.restaurantId, s.branchId, s.employee].join("/");
-  const [basket, set] = useState<Basket | null>(() =>
-    JSON.parse(localStorage.getItem(key) || "null"),
-  );
+  const [drafts, setDrafts] = useState<Basket[]>(() => {
+    const old = JSON.parse(localStorage.getItem(key) || "[]");
+    return (Array.isArray(old) ? old : [old]).filter(
+      (b) => b?.draft.items.length,
+    );
+  });
+  const [basket, set] = useState<Basket | null>(null);
   function save(b: Basket | null) {
-    if (b) localStorage.setItem(key, JSON.stringify(b));
-    else localStorage.removeItem(key);
+    const id = b?.draft.requestId ?? basket?.draft.requestId;
+    const next = drafts.filter((item) => item.draft.requestId !== id);
+    if (b?.draft.items.length) next.unshift(b);
+    localStorage.setItem(key, JSON.stringify(next));
+    setDrafts(next);
     set(b);
   }
   function start(kind: Draft["kind"], t?: Table) {
+    const existing = t && drafts.find((b) => b.draft.table === t.id);
+    if (existing) return set(existing);
     save({
-      label: t?.label ?? kind,
+      label: t
+        ? t.label + " · " + t.floor
+        : kind === "takeaway"
+          ? "Takeaway"
+          : "Delivery",
       names: [],
       draft: {
         kind,
@@ -110,14 +127,15 @@ export default function Operations({
   return (
     <>
       {s.role !== "admin" && <Notices s={s} />}
-      <nav aria-label="Workspace">
-        {tabs
-          .filter((t) => t !== "Kitchen" || tabs.length === 1)
-          .map((t) => (
+      {tabs.length > 1 && (
+        <nav className="workspace-nav" aria-label="Workspace">
+          {tabs.map((t) => (
             <button
               key={t}
+              disabled={busy}
               aria-pressed={t === tab}
               onClick={() => {
+                set(null);
                 go(t);
                 show("");
               }}
@@ -125,17 +143,45 @@ export default function Operations({
               {t}
             </button>
           ))}
-      </nav>
+        </nav>
+      )}
       {error && <p role="alert">{error}</p>}
-      <fieldset disabled={busy} className="min-w-0 grid gap-4">
+      <fieldset disabled={busy} className="workspace-content">
         <div className="row">
-          <h1>{tab}</h1>
-          {tabs.length > 1 && tabs.includes("Kitchen") && tab !== "Kitchen" && (
-            <button onClick={() => go("Kitchen")}>Kitchen</button>
+          <h1>{basket ? basket.label : tab}</h1>
+          {basket && (
+            <button className="secondary" onClick={() => set(null)}>
+              Back to tables
+            </button>
           )}
         </div>
-        {tab === "Manage" ? (
+        {tab === "Tables" && !basket && drafts.length > 0 && (
+          <section className="drafts">
+            <h2>Drafts</h2>
+            <div className="flex flex-wrap gap-2">
+              {drafts.map((item) => (
+                <button
+                  className="secondary"
+                  key={item.draft.requestId}
+                  onClick={() => set(item)}
+                >
+                  {item.label} ·{" "}
+                  {item.locked
+                    ? "Check submission"
+                    : item.draft.items.reduce((n, i) => n + i.quantity, 0) +
+                      " items"}{" "}
+                  · {item.names.slice(0, 2).join(", ")}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        {tab === "Manage" && !s.owner ? (
+          <BranchTools {...props} refresh={refresh} />
+        ) : tab === "Manage" ? (
           <Manage {...props} refresh={refresh} />
+        ) : tab === "Team" ? (
+          <Team {...props} refresh={refresh} />
         ) : tab === "Kitchen" ? (
           <Kitchen {...props} />
         ) : tab === "Tables" ? (
@@ -150,7 +196,24 @@ export default function Operations({
               }}
             />
           ) : (
-            <Tables s={s} start={start} />
+            <Tables
+              {...props}
+              relocate={(t, target, session) => {
+                const next = drafts.map((b) =>
+                  b.draft.table === t.id
+                    ? {
+                        ...b,
+                        label: target.label + " · " + target.floor,
+                        draft: { ...b.draft, table: target.id, session },
+                      }
+                    : b,
+                );
+                localStorage.setItem(key, JSON.stringify(next));
+                setDrafts(next);
+              }}
+              start={start}
+              drafts={drafts}
+            />
           )
         ) : tab === "Orders" ? (
           <Orders {...props} />
@@ -163,41 +226,277 @@ export default function Operations({
 }
 function Tables({
   s,
+  run,
+  relocate,
+  drafts,
   start,
 }: {
   s: Session;
+  drafts: Basket[];
+  run: Props["run"];
+  relocate: (t: Table, target: Table, session: string | null) => void;
   start: (k: Draft["kind"], t?: Table) => void;
 }) {
   const q = useData(s, "/api/v2/tables");
+  const [filter, search] = useState("");
+  const [area, choose] = useState("");
+  const [open, toggle] = useState("");
+  function change(t: Table, body: Body<"/api/v2/tables">, target?: Table) {
+    run(async () => {
+      await request("tables", s.token, body);
+      if (target) relocate(t, target, t.session);
+      toggle("");
+      update("orders");
+      await q.refetch();
+    });
+  }
+  const areas = Array.from(new Set(q.data?.map((t) => t.floor)));
+  const visible = q.data?.filter(
+    (t) =>
+      (!area || t.floor === area) &&
+      (t.label + " " + t.floor)
+        .toLowerCase()
+        .includes(filter.trim().toLowerCase()),
+  );
   return (
     <>
       <div className="row service-actions">
-        <button className="primary" onClick={() => start("takeaway")}>
+        <input
+          className="flex-1 min-w-40"
+          type="search"
+          aria-label="Find a table"
+          placeholder="Find a table or room"
+          value={filter}
+          onChange={(e) => search(e.target.value)}
+        />
+        {(areas.length > 1 || area) && (
+          <select
+            className="area"
+            aria-label="Floor or room"
+            value={area}
+            onChange={(e) => choose(e.target.value)}
+          >
+            <option value="">All areas</option>
+            {areas.map((a) => (
+              <option key={a}>{a}</option>
+            ))}
+          </select>
+        )}
+        <button className="secondary" onClick={() => start("takeaway")}>
           Takeaway
         </button>
-        <button className="primary" onClick={() => start("delivery")}>
+        <button className="secondary" onClick={() => start("delivery")}>
           Delivery
         </button>
       </div>
-      <List query={q}>
-        {q.data?.map((t) => (
-          <article className="table-tile" key={t.id}>
+      <List query={{ ...q, data: visible }}>
+        {visible?.map((t) => (
+          <article
+            className="table-tile"
+            data-open={open === t.id}
+            data-state={t.checkout ? "checkout" : t.status}
+            key={t.id}
+          >
+            <h2>{t.label}</h2>
             <small>
               {t.floor} · {t.capacity} seats
             </small>
-            <h2>{t.label}</h2>
             <button
-              disabled={t.checkout || !["free", "occupied"].includes(t.status)}
+              disabled={
+                (!t.session && t.bookings.some((r) => r.active)) ||
+                t.checkout ||
+                !["free", "occupied"].includes(t.status)
+              }
               onClick={() => start("dine_in", t)}
             >
               {t.checkout
                 ? "At checkout"
-                : t.session
-                  ? "Add round"
-                  : t.status === "free"
-                    ? "Start order"
-                    : t.status}
+                : drafts.some((item) => item.draft.table === t.id)
+                  ? "Resume draft"
+                  : t.session
+                    ? "Add round"
+                    : t.bookings.some((r) => r.active)
+                      ? "Reserved"
+                      : t.status === "free"
+                        ? "Start order"
+                        : t.status}
             </button>
+            {t.bookings.map((r) => (
+              <div key={r.id}>
+                <strong>
+                  {r.customer} · {r.guests}
+                </strong>
+                <small>
+                  {new Date(r.starts).toLocaleString()} –{" "}
+                  {new Date(r.ends).toLocaleTimeString()}
+                </small>
+                {r.active && !t.session && (
+                  <button
+                    onClick={() =>
+                      change(t, { action: "seat", table: t.id, booking: r.id })
+                    }
+                  >
+                    Seat party
+                  </button>
+                )}
+                <button
+                  onClick={() =>
+                    confirm("Cancel booking for " + r.customer + "?") &&
+                    change(t, { action: "cancel", table: t.id, booking: r.id })
+                  }
+                >
+                  Cancel booking
+                </button>
+              </div>
+            ))}
+            {t.billable && !drafts.some((d) => d.draft.table === t.id) && (
+              <button
+                className="primary"
+                onClick={() =>
+                  run(async () => {
+                    await request("checkout", s.token, { order: t.billable });
+                    update("checkout");
+                  })
+                }
+              >
+                Request checkout
+              </button>
+            )}
+            <button
+              aria-expanded={open === t.id}
+              onClick={() => toggle(open === t.id ? "" : t.id)}
+            >
+              {open === t.id
+                ? "Close"
+                : t.session
+                  ? "Table options"
+                  : "Reserve or seat"}
+            </button>
+            {open === t.id && (
+              <div className="grid gap-2">
+                {!t.session &&
+                  !t.bookings.some((r) => r.active) &&
+                  !drafts.some((d) => d.draft.table === t.id) && (
+                    <button
+                      className="secondary"
+                      onClick={() => change(t, { action: "seat", table: t.id })}
+                    >
+                      Seat now
+                    </button>
+                  )}
+                {t.session &&
+                  !t.checkout &&
+                  !drafts.some((d) => d.draft.table === t.id && d.locked) && (
+                    <>
+                      {!t.ordered &&
+                        !drafts.some((d) => d.draft.table === t.id) && (
+                          <button
+                            onClick={() =>
+                              change(t, {
+                                action: "release",
+                                table: t.id,
+                                session: t.session!,
+                              })
+                            }
+                          >
+                            Release table
+                          </button>
+                        )}
+                      <label>
+                        Move party to
+                        <select
+                          defaultValue=""
+                          onChange={(e) => {
+                            const target = q.data?.find(
+                              (x) => x.id === e.target.value,
+                            );
+                            e.target.value = "";
+                            if (
+                              target &&
+                              confirm(
+                                "Move party and orders to " +
+                                  target.label +
+                                  "?",
+                              )
+                            )
+                              change(
+                                t,
+                                {
+                                  action: "move",
+                                  table: t.id,
+                                  session: t.session!,
+                                  target: target.id,
+                                },
+                                target,
+                              );
+                          }}
+                        >
+                          <option value="">Choose table</option>
+                          {q.data
+                            ?.filter(
+                              (x) =>
+                                x.status === "free" &&
+                                !x.bookings.some((r) => r.active) &&
+                                !drafts.some((d) => d.draft.table === x.id),
+                            )
+                            .map((x) => (
+                              <option key={x.id} value={x.id}>
+                                {x.label} · {x.floor}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                    </>
+                  )}
+                <form
+                  className="grid gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const f = new FormData(e.currentTarget);
+                    change(t, {
+                      action: "reserve",
+                      table: t.id,
+                      customer: String(f.get("guest")),
+                      guests: Number(f.get("guests")),
+                      starts: new Date(String(f.get("time"))).toISOString(),
+                      minutes: Number(f.get("duration")),
+                    });
+                  }}
+                >
+                  <label>
+                    Guest name
+                    <input required name="guest" maxLength={100} />
+                  </label>
+                  <label>
+                    Guests
+                    <input
+                      required
+                      type="number"
+                      min="1"
+                      max={t.capacity}
+                      name="guests"
+                      defaultValue={1}
+                    />
+                  </label>
+                  <label>
+                    Arrival
+                    <input required type="datetime-local" name="time" />
+                  </label>
+                  <label>
+                    Minutes
+                    <input
+                      required
+                      type="number"
+                      min="15"
+                      max="720"
+                      name="duration"
+                      defaultValue="90"
+                    />
+                  </label>
+                  <button className="primary">Reserve table</button>
+                </form>
+              </div>
+            )}
           </article>
         ))}
       </List>
@@ -230,7 +529,13 @@ function Compose({
     <>
       <section>
         <div className="row">
-          <h2>{b.label} · Unsent round</h2>
+          <h2>
+            {b.locked
+              ? "Awaiting confirmation"
+              : d.items.length
+                ? "Current order"
+                : "New round"}
+          </h2>
           {!b.locked && (
             <button
               onClick={() => {
@@ -249,6 +554,30 @@ function Compose({
                 {i.quantity} × {b.names[n]}
               </strong>
               {!b.locked && (
+                <div className="flex gap-1">
+                  {[-1, 1].map((delta) => (
+                    <button
+                      className="secondary"
+                      key={delta}
+                      disabled={
+                        i.quantity + delta < 1 || i.quantity + delta > 99
+                      }
+                      onClick={() =>
+                        patch({
+                          items: d.items.map((item, k) =>
+                            k === n
+                              ? { ...item, quantity: item.quantity + delta }
+                              : item,
+                          ),
+                        })
+                      }
+                    >
+                      {delta === 1 ? "+" : "−"}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!b.locked && (
                 <button
                   onClick={() =>
                     save({
@@ -262,7 +591,25 @@ function Compose({
                 </button>
               )}
             </div>
-            <small>{i.notes}</small>
+            {b.locked ? (
+              <small>{i.notes}</small>
+            ) : (
+              <details>
+                <summary>{i.notes || "Add note"}</summary>
+                <input
+                  aria-label="Dish note"
+                  maxLength={300}
+                  value={i.notes || ""}
+                  onChange={(e) =>
+                    patch({
+                      items: d.items.map((item, k) =>
+                        k === n ? { ...item, notes: e.target.value } : item,
+                      ),
+                    })
+                  }
+                />
+              </details>
+            )}
           </article>
         ))}
         {!b.locked && (
@@ -272,8 +619,19 @@ function Compose({
               checked={!!d.priority}
               onChange={(e) => patch({ priority: e.target.checked })}
             />{" "}
-            Priority
+            <span className="priority">Priority</span>
           </label>
+        )}
+        {!b.locked && (
+          <details>
+            <summary>{d.notes || "Add order note"}</summary>
+            <textarea
+              maxLength={400}
+              aria-label="Order note"
+              value={d.notes || ""}
+              onChange={(e) => patch({ notes: e.target.value })}
+            />
+          </details>
         )}
         {!!d.items.length && (
           <button
@@ -342,6 +700,9 @@ function Compose({
                       },
                     });
                     e.currentTarget.reset();
+                    e.currentTarget
+                      .querySelector("details")
+                      ?.removeAttribute("open");
                   }}
                 >
                   {i.groups.map((g, k) => (
@@ -357,14 +718,29 @@ function Compose({
                       ))}
                     </fieldset>
                   ))}
-                  <input
-                    name="notes"
-                    placeholder="Preparation notes"
-                    maxLength={300}
-                  />
-                  <div className="row">
+                  <details>
+                    <summary>✎ Add note</summary>
                     <input
-                      className="max-w-24"
+                      name="notes"
+                      placeholder="Preparation notes"
+                      maxLength={300}
+                    />
+                  </details>
+                  <div className="stepper">
+                    <button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      onClick={(e) =>
+                        (
+                          e.currentTarget.form!.elements.namedItem(
+                            "qty",
+                          ) as HTMLInputElement
+                        ).stepDown()
+                      }
+                    >
+                      −
+                    </button>
+                    <input
                       aria-label="Quantity"
                       type="number"
                       required
@@ -373,7 +749,20 @@ function Compose({
                       name="qty"
                       defaultValue={1}
                     />
-                    <button>Add item</button>
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      onClick={(e) =>
+                        (
+                          e.currentTarget.form!.elements.namedItem(
+                            "qty",
+                          ) as HTMLInputElement
+                        ).stepUp()
+                      }
+                    >
+                      +
+                    </button>
+                    <button className="primary">Add item</button>
                   </div>
                 </form>
               </article>
@@ -392,12 +781,24 @@ function Compose({
     </>
   );
 }
+function groupTickets<T extends { ticket: string }>(lines: T[]) {
+  const groups = new Map<string, T[]>();
+  for (const line of lines) {
+    if (!groups.has(line.ticket)) groups.set(line.ticket, []);
+    groups.get(line.ticket)!.push(line);
+  }
+  return [...groups.values()];
+}
 function Kitchen({ s, run }: Props) {
   const q = useData(s, "/api/v2/kitchen"),
     [station, filter] = useState("");
+  const lines = q.data?.filter((i) => !station || i.station === station) ?? [];
+  const tickets = groupTickets(lines);
   return (
     <>
+      {s.role === "admin" && <Alerts ids={q.data?.map((i) => i.ticket)} />}
       <select
+        className="kitchen-filter"
         aria-label="Station"
         value={station}
         onChange={(e) => filter(e.target.value)}
@@ -410,33 +811,40 @@ function Kitchen({ s, run }: Props) {
           ))}
       </select>
       <List query={q}>
-        {q.data
-          ?.filter((i) => !station || i.station === station)
-          .map((i) => (
-            <article key={i.id}>
-              <small>
-                {i.priority ? "PRIORITY · " : ""}
-                {i.destination} · #{i.ticket} · {i.minutes} min · {i.station}
-              </small>
+        {tickets.map(([i, ...rest]) => (
+          <article key={i.ticket}>
+            <div className="row">
               <h2>
-                {i.quantity} × {i.dish}
+                {i.destination} · #{i.ticket}
               </h2>
-              {i.modifiers.join(", ")} {i.notes}
-              <button
-                className="primary"
-                onClick={() =>
-                  run(async () => {
-                    await request("kitchen/" + i.id, s.token, {
-                      status: i.status === "pending" ? "preparing" : "ready",
-                    });
-                    update("kitchen");
-                  })
-                }
-              >
-                {i.status === "pending" ? "Start preparing" : "Mark ready"}
-              </button>
-            </article>
-          ))}
+              <small>{i.minutes} min</small>
+            </div>
+            {i.priority && <strong className="priority">Priority</strong>}
+            {i.orderNote && <p>{i.orderNote}</p>}
+            {[i, ...rest].map((i) => (
+              <div key={i.id} className="ticket-line">
+                <small>{i.station}</small>
+                <h2>
+                  {i.quantity} × {i.dish}
+                </h2>
+                {i.modifiers.join(", ")} {i.notes}
+                <button
+                  className="primary"
+                  onClick={() =>
+                    run(async () => {
+                      await request("kitchen/" + i.id, s.token, {
+                        status: i.status === "pending" ? "preparing" : "ready",
+                      });
+                      update("kitchen");
+                    })
+                  }
+                >
+                  {i.status === "pending" ? "Start preparing" : "Mark ready"}
+                </button>
+              </div>
+            ))}{" "}
+          </article>
+        ))}
       </List>
     </>
   );
@@ -450,9 +858,12 @@ function Orders({ s, run }: Props) {
           <h2>
             {o.destination} · #{o.id}
           </h2>
+          {o.priority && <strong className="priority">Priority</strong>}
+          {o.notes && <p>{o.notes}</p>}
           {o.items.map((i) => (
             <div key={i.id}>
               {i.quantity} × {i.name} · {i.status}
+              {i.notes && <small> · {i.notes}</small>}
               {i.status === "ready" && (
                 <button
                   onClick={() =>

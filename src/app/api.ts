@@ -74,9 +74,9 @@ export function update(topic: string) {
     layout: ["layout", "tables"],
     orders: ["kitchen", "orders", "tables", "layout"],
     kitchen: ["kitchen", "orders"],
-    service: ["orders"],
+    service: ["orders", "tables"],
     checkout: ["orders", "bills", "tables"],
-    payments: ["orders", "bills", "tables", "layout"],
+    payments: ["orders", "bills", "tables"],
     team: ["team"],
   };
   if (keys[topic])

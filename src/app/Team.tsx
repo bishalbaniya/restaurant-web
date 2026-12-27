@@ -4,8 +4,10 @@ type Command = Body<"/api/v2/team">;
 export default function Team({
   s,
   run,
+  refresh,
 }: {
   s: Session;
+  refresh: () => Promise<void>;
   run: (fn: () => Promise<void>) => void;
 }) {
   const [q, find] = useState(""),
@@ -33,11 +35,76 @@ export default function Team({
     )
       return;
     run(async () => {
-      await request("team", s.token, c);
+      await request(
+        "team",
+        s.token,
+        c.action === "create" || c.action === "reset"
+          ? { ...c, direct: true }
+          : c,
+      );
+      if (c.action === "self") return refresh();
       update("team");
       edit("");
     });
   }
+  function remove(target: "branch" | "staff", id: string) {
+    if (
+      !confirm(
+        target === "staff"
+          ? "Remove this employee and sign them out?"
+          : "Remove this branch?",
+      )
+    )
+      return;
+    run(async () => {
+      await request("dining", s.token, { kind: "remove", target, id });
+      edit("");
+      update("team");
+    });
+  }
+  if (editor === "self")
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          save({
+            action: "self",
+            username: String(form.get("username")),
+            current: String(form.get("current")),
+            password: String(form.get("password")) || undefined,
+          });
+        }}
+      >
+        <h2>My account</h2>
+        <label>
+          Username
+          <input name="username" defaultValue={s.username} required />
+        </label>
+        <label>
+          Current password
+          <input
+            name="current"
+            autoComplete="current-password"
+            type="password"
+            required
+          />
+        </label>
+        <label>
+          New password (optional)
+          <input
+            name="password"
+            autoComplete="new-password"
+            type="password"
+            minLength={8}
+          />
+        </label>
+        <button className="primary">Save and sign out</button>
+        <button type="button" onClick={() => edit("")}>
+          Cancel
+        </button>
+      </form>
+    );
   if (editor.startsWith("branch"))
     return (
       <form
@@ -67,6 +134,15 @@ export default function Team({
           <input name="phone" defaultValue={site?.phone} />
         </label>
         <button className="primary">Save branch</button>
+        {site && (
+          <button
+            type="button"
+            className="danger"
+            onClick={() => remove("branch", site.id)}
+          >
+            Remove branch
+          </button>
+        )}
         <button type="button" onClick={() => edit("")}>
           Cancel
         </button>
@@ -138,8 +214,8 @@ export default function Team({
             </label>
           ) : (
             <label>
-              Temporary password
-              <input name="password" type="password" minLength={12} required />
+              Password · 8+ characters
+              <input name="password" type="password" minLength={8} required />
             </label>
           )}
           <button className="primary">Save employee</button>
@@ -171,14 +247,20 @@ export default function Team({
               }}
             >
               <input
-                placeholder="Temporary password"
+                placeholder="Password · 8+ characters"
                 name="password"
                 type="password"
                 required
-                minLength={12}
+                minLength={8}
               />
-              <button>Reset password</button>
+              <button>Set password</button>
             </form>
+            <button
+              className="danger"
+              onClick={() => remove("staff", member.id)}
+            >
+              Remove employee
+            </button>
           </>
         )}
         <button onClick={() => edit("")}>Cancel</button>
@@ -218,7 +300,7 @@ export default function Team({
             (m.branch ? "Inactive branch" : "All branches")}{" "}
           {!m.active ? "Disabled" : m.temporary ? "Password change due" : ""}
           {m.id === s.employee ? (
-            "You"
+            <button onClick={() => edit("self")}>My account</button>
           ) : (
             <button onClick={() => edit("staff" + m.id)}>Edit</button>
           )}
