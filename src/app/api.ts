@@ -23,6 +23,16 @@ export class Failure extends Error {
     super(message);
   }
 }
+const errorMessages: Record<number, string> = {
+  400: "Check the details.",
+  401: "Sign in again.",
+  403: "Access denied.",
+  404: "Not found.",
+  409: "Can’t complete this action.",
+  422: "Check the details.",
+  429: "Try again in a minute.",
+};
+
 export async function request<T>(
   path: string,
   token?: string,
@@ -41,17 +51,7 @@ export async function request<T>(
   if (!response.ok)
     throw new Failure(
       response.status,
-      response.status === 409
-        ? await response.text()
-        : response.status === 401
-          ? "Check your credentials or sign in again."
-          : response.status === 429
-            ? "Too many attempts. Try again in a minute."
-            : response.status === 403
-              ? "Access denied."
-              : response.status === 400
-                ? "Check your entries."
-                : "Request failed.",
+      errorMessages[response.status] ?? "Something went wrong.",
     );
   return response.json();
 }
@@ -81,8 +81,10 @@ export function update(topic: string) {
   };
   if (keys[topic])
     void cache.invalidateQueries({ queryKey: ["/api/v2/notices"] });
-  if (topic === "connected") void cache.invalidateQueries();
-  else
-    for (const key of keys[topic] ?? [])
-      void cache.invalidateQueries({ queryKey: ["/api/v2/" + key] });
+  if (topic === "connected") return cache.invalidateQueries();
+  return Promise.all(
+    (keys[topic] ?? []).map((key) =>
+      cache.invalidateQueries({ queryKey: ["/api/v2/" + key] }),
+    ),
+  );
 }

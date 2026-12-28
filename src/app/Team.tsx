@@ -1,3 +1,4 @@
+import { PasswordInput } from "./PasswordInput";
 import { useState } from "react";
 import { useData, request, update, type Session, type Body } from "./api";
 type Command = Body<"/api/v2/team">;
@@ -83,7 +84,7 @@ export default function Team({
         </label>
         <label>
           Current password
-          <input
+          <PasswordInput
             name="current"
             autoComplete="current-password"
             type="password"
@@ -92,7 +93,7 @@ export default function Team({
         </label>
         <label>
           New password (optional)
-          <input
+          <PasswordInput
             name="password"
             autoComplete="new-password"
             type="password"
@@ -215,7 +216,12 @@ export default function Team({
           ) : (
             <label>
               Password · 8+ characters
-              <input name="password" type="password" minLength={8} required />
+              <PasswordInput
+                name="password"
+                type="password"
+                minLength={8}
+                required
+              />
             </label>
           )}
           <button className="primary">Save employee</button>
@@ -246,7 +252,7 @@ export default function Team({
                 });
               }}
             >
-              <input
+              <PasswordInput
                 placeholder="Password · 8+ characters"
                 name="password"
                 type="password"
@@ -268,7 +274,7 @@ export default function Team({
     );
   return (
     <>
-      <div className="row">
+      <div className="team-actions">
         <button className="primary" onClick={() => edit("staff")}>
           Add employee
         </button>
@@ -292,13 +298,16 @@ export default function Team({
         }}
       />
       {staff.map((m) => (
-        <article key={m.id} className="row">
-          <strong>
-            {m.username} · {m.role}
-          </strong>
-          {branches.find((b) => b.id === m.branch)?.name ??
-            (m.branch ? "Inactive branch" : "All branches")}{" "}
-          {!m.active ? "Disabled" : m.temporary ? "Password change due" : ""}
+        <article key={m.id} className="team-member">
+          <div>
+            <strong>
+              {m.username} · {m.role}
+            </strong>
+            <br />
+            {branches.find((b) => b.id === m.branch)?.name ??
+              (m.branch ? "Inactive branch" : "All branches")}{" "}
+            {!m.active ? "Disabled" : m.temporary ? "Password change due" : ""}
+          </div>
           {m.id === s.employee ? (
             <button onClick={() => edit("self")}>My account</button>
           ) : (
@@ -307,7 +316,7 @@ export default function Team({
         </article>
       ))}
       {!staff.length && <p>No matching employees</p>}
-      <div className="row">
+      <div className="team-actions">
         {offset > 0 && (
           <button onClick={() => page(offset - 25)}>Previous</button>
         )}

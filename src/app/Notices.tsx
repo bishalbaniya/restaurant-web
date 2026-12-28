@@ -32,7 +32,7 @@ export function Notices({ s }: { s: Session }) {
             Dismiss
           </button>
         )}
-        {failed && <span role="alert">Couldn’t dismiss. Retry.</span>}
+        {failed && <span role="alert">Can’t dismiss the alert.</span>}
       </aside>
     </>
   );

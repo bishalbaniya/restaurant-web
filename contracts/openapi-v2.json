@@ -4026,6 +4026,33 @@
                       "label": {
                         "type": "string"
                       },
+                      "floorId": {
+                        "type": "string"
+                      },
+                      "floorName": {
+                        "type": "string"
+                      },
+                      "shape": {
+                        "type": "string"
+                      },
+                      "x": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "y": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "w": {
+                        "type": "number"
+                      },
+                      "h": {
+                        "type": "number"
+                      },
                       "floor": {
                         "type": "string"
                       },
@@ -4043,6 +4070,18 @@
                       },
                       "checkout": {
                         "type": "boolean"
+                      },
+                      "bill": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "covers": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
                       },
                       "billable": {
                         "type": [
@@ -4091,11 +4130,20 @@
                     "required": [
                       "id",
                       "label",
+                      "floorId",
+                      "floorName",
+                      "shape",
+                      "x",
+                      "y",
+                      "w",
+                      "h",
                       "floor",
                       "capacity",
                       "status",
                       "session",
                       "checkout",
+                      "bill",
+                      "covers",
                       "billable",
                       "ordered",
                       "bookings"
@@ -4256,7 +4304,17 @@
             "bearer": []
           }
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9]\\d{0,17}$"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
@@ -4272,6 +4330,21 @@
                       },
                       "kind": {
                         "type": "string"
+                      },
+                      "placed": {
+                        "type": "string"
+                      },
+                      "tableId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "bill": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "status": {
                         "type": "string"
@@ -4325,6 +4398,9 @@
                     "required": [
                       "id",
                       "kind",
+                      "placed",
+                      "tableId",
+                      "bill",
                       "status",
                       "priority",
                       "notes",
@@ -4380,6 +4456,11 @@
                       "takeaway",
                       "delivery"
                     ]
+                  },
+                  "customer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
                   },
                   "table": {
                     "type": "string",
@@ -4473,6 +4554,76 @@
                   },
                   "required": [
                     "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Session unavailable"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "409": {
+            "description": "State changed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v2/items/serve": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[1-9]\\d{0,17}$"
+                    }
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
                   ]
                 }
               }
@@ -4621,6 +4772,71 @@
         }
       }
     },
+    "/api/v2/checkout/undo": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bill": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,17}$"
+                  }
+                },
+                "required": [
+                  "bill"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Session unavailable"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "409": {
+            "description": "State changed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
     "/api/v2/bills": {
       "get": {
         "security": [
@@ -4666,6 +4882,9 @@
                         "type": "string"
                       },
                       "number": {
+                        "type": "string"
+                      },
+                      "destination": {
                         "type": "string"
                       },
                       "subtotal": {
@@ -4788,6 +5007,7 @@
                     "required": [
                       "id",
                       "number",
+                      "destination",
                       "subtotal",
                       "tax",
                       "discount",
@@ -5694,6 +5914,12 @@
                       "ticket": {
                         "type": "string"
                       },
+                      "session": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "station": {
                         "type": "string"
                       },
@@ -5733,6 +5959,7 @@
                       "id",
                       "orderNote",
                       "ticket",
+                      "session",
                       "station",
                       "minutes",
                       "quantity",
@@ -5744,6 +5971,82 @@
                       "status"
                     ]
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Session unavailable"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "409": {
+            "description": "State changed"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[1-9]\\d{0,17}$"
+                    }
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "preparing",
+                      "ready"
+                    ]
+                  }
+                },
+                "required": [
+                  "ids",
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
                 }
               }
             }

@@ -1,3 +1,4 @@
+import { PasswordInput } from "./PasswordInput";
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -32,14 +33,14 @@ function Portal() {
         (next.restaurantId !== s.restaurantId || next.employee !== s.employee)
       ) {
         replace(null);
-        show("Account changed in another tab. Reload to continue.");
+        show("Account changed. Reload to continue.");
         return;
       }
       set(next);
       show("");
     } catch (e) {
       if (e instanceof Failure && e.status === 401) replace(null);
-      else show("Unable to refresh. Check your connection and reload.");
+      else show("Can’t reconnect. Reload to try again.");
     } finally {
       wait(false);
     }
@@ -113,7 +114,7 @@ function Portal() {
       replace(null);
       show("");
     } catch {
-      show("Sign out failed. Reconnect and retry.");
+      show("Can’t sign out.");
     } finally {
       wait(false);
     }
@@ -137,7 +138,15 @@ function Portal() {
         await refresh();
       }
     } catch (e) {
-      show(e instanceof Error ? e.message : "Try again.");
+      if (!s && e instanceof Failure && e.status === 401) {
+        show("Incorrect sign-in details.");
+      } else if (s?.temporary && e instanceof Failure && e.status === 401) {
+        show("Check your current password.");
+      } else if (e instanceof Failure) {
+        show(e.message);
+      } else {
+        show(!s ? "Can’t sign in." : "Can’t save changes.");
+      }
     } finally {
       wait(false);
     }
@@ -223,7 +232,7 @@ function Portal() {
             {fields.map((name) => (
               <label key={name}>
                 {labels[name]}
-                <input
+                <PasswordInput
                   name={name}
                   type={
                     ["password", "current"].includes(name)

@@ -28,7 +28,7 @@ test("restaurant order through kitchen and payment", async ({ page }) => {
   ).toBeVisible();
   await page.getByRole("link", { name: "Orders" }).click();
   await button("Mark ready");
-  await button("Mark served");
+  await button("Mark all served");
   await page
     .getByRole("button", { name: /Checkout/ })
     .first()

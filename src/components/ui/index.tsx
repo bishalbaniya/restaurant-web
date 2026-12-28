@@ -41,7 +41,7 @@ export function Button(props: ComponentProps<"button">) {
 export function Notice({ error }: { error?: Error | null }) {
   return error ? (
     <div role="alert" className="notice error">
-      {error.message}
+      Can’t complete this action.
     </div>
   ) : null;
 }
@@ -223,8 +223,8 @@ function Login() {
             portal: "web",
           });
           location.replace("/");
-        } catch (error) {
-          setError("root", { message: String(error) });
+        } catch {
+          setError("root", { message: "Can’t sign in." });
         }
       })}
     >
@@ -243,7 +243,7 @@ function Login() {
       />
       {Object.keys(errors).length > 0 && (
         <div role="alert" className="notice error">
-          {errors.root?.message || "Check your credentials."}
+          {errors.root?.message || "Enter your username and password."}
         </div>
       )}
       <Button disabled={isSubmitting}>Sign in</Button>
